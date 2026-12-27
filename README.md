@@ -1,8 +1,4 @@
 everyone push on their own branches
 
-member 1 = feature/auth 
-member 2 = feature/database-crud 
-member 3 = feature/game-engine 
-member 4 = feature/ai-events 
-member 5 = feature/3d-store
+<img width="847" height="298" alt="image" src="https://github.com/user-attachments/assets/0f199bea-2fce-4678-a2ac-324a40fdce9f" />
 

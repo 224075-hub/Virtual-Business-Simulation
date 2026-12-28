@@ -14,6 +14,10 @@ export default defineConfig({
 		},
 		env: {
 			WORLD: bindings.text("World"),
+			DB: bindings.d1({
+				id: "383e3a2e-af59-496b-965a-e4d37022c6d0",
+				name: "chick-co-db",
+			}),
 		},
 	},
 });

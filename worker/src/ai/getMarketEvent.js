@@ -1,4 +1,4 @@
-import fallbackEvents from "./fallbackEvents.js";
+import fallbackEvents from "./fallbackEvents.json";
 import { getMarketEventWith } from "./eventService.js";
 
 // Member 3 calls this inside the Worker:

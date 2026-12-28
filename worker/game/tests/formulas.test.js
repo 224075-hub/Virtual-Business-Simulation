@@ -36,10 +36,11 @@ describe('supplier prices', () => {
   it('applies the event to that ingredient only', () => {
     expect(nextSupplierPrice('ayam', 6.2, event, middle)).toBe(6.94) // 6.20 * 1.12
     expect(nextSupplierPrice('sosej', 2.1, event, middle)).toBe(2.1)
+    expect(nextSupplierPrice('oil', 7, { category: 'oil', priceChangePct: 10 }, middle)).toBe(7.7)
   })
   it('does nothing for news-only and unknown categories', () => {
     expect(nextSupplierPrice('ayam', 6.2, { category: 'none', priceChangePct: 0 }, middle)).toBe(6.2)
-    expect(nextSupplierPrice('ayam', 6.2, { category: 'oil', priceChangePct: 30 }, middle)).toBe(6.2)
+    expect(nextSupplierPrice('ayam', 6.2, { category: 'rice', priceChangePct: 30 }, middle)).toBe(6.2)
   })
   it('drifts by at most 4% from the base price', () => {
     expect(nextSupplierPrice('cheese_powder', 5, null, () => 0)).toBe(4.8)
@@ -132,21 +133,22 @@ describe('closing the day', () => {
     cheese_powder: { quantity: 20, avgCost: 0.25 },
     chilli_powder: { quantity: 20, avgCost: 0.15 },
     ori_powder: { quantity: 20, avgCost: 0.15 },
+    oil: { quantity: 20, avgCost: 0.35 },
   }
   const settle = (extra) =>
     settleDay({ customers, menu, stock, servedCustomerIds: [1, 2], elapsedSeconds: 240, ...extra })
 
   it('works out one order', () => {
-    expect(ingredientsFor(customers[0].order)).toEqual({ ayam: 2, cheese_powder: 2 })
+    expect(ingredientsFor(customers[0].order)).toEqual({ ayam: 2, oil: 2, cheese_powder: 2 })
     expect(orderPrice(customers[0].order, menu)).toBe(18)
   })
   it('works out the whole day', () => {
     const r = settle()
     expect(r.revenue).toBe(21) // 18 + 3
-    expect(r.ingredientCost).toBe(7.55) // 2*3.10 + 2*0.25 + 0.70 + 0.15
-    expect(r.profit).toBe(13.45)
+    expect(r.ingredientCost).toBe(8.6) // 2*3.10 + 2*0.25 + 0.70 + 0.15 + 3*0.35
+    expect(r.profit).toBe(12.4)
     expect([r.customersServed, r.customersLost]).toEqual([2, 1])
-    expect(r.leftoverStock).toMatchObject({ ayam: 8, sosej: 9, cheese_powder: 18, ori_powder: 19 })
+    expect(r.leftoverStock).toMatchObject({ ayam: 8, sosej: 9, cheese_powder: 18, ori_powder: 19, oil: 17 })
   })
   it('ignores repeated and invented ids', () => {
     const r = settle({ servedCustomerIds: [1, 1, 1, 99, '2', null] })
@@ -160,6 +162,10 @@ describe('closing the day', () => {
     const r = settle({ servedCustomerIds: [1, 3], stock: { ...stock, ayam: { quantity: 2, avgCost: 3.1 } } })
     expect(r.rejected).toEqual([3])
     expect(r.leftoverStock.ayam).toBe(0)
+  })
+  it('cannot fry anything without oil', () => {
+    const r = settle({ stock: { ...stock, oil: { quantity: 0, avgCost: 0 } } })
+    expect(r).toMatchObject({ revenue: 0, rejected: [1, 2] })
   })
   it('handles a day with nobody served', () => {
     expect(settle({ servedCustomerIds: [] })).toMatchObject({ revenue: 0, profit: 0, customersLost: 3 })

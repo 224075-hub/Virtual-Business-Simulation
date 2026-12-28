@@ -37,14 +37,15 @@ export const INGREDIENTS = {
   cheese_powder: { name: 'Cheese powder', basePrice: 5, packSize: 20 },
   chilli_powder: { name: 'Chilli powder', basePrice: 3, packSize: 20 },
   ori_powder: { name: 'Ori powder', basePrice: 3, packSize: 20 },
+  oil: { name: 'Cooking oil', basePrice: 7, packSize: 20 },
 }
 
 // uses: ingredient portions needed for ONE serving.
 // fairPrice: what customers think it is worth (also the price on day 1).
 // popularity: share of customers who want it. Each group adds up to 1.
 export const ITEMS = {
-  ayam_gunting: { name: 'Ayam Gunting', fairPrice: 8, popularity: 0.65, uses: { ayam: 1 } },
-  sosej: { name: 'Sosej', fairPrice: 3, popularity: 0.35, uses: { sosej: 1 } },
+  ayam_gunting: { name: 'Ayam Gunting', fairPrice: 8, popularity: 0.65, uses: { ayam: 1, oil: 1 } },
+  sosej: { name: 'Sosej', fairPrice: 3, popularity: 0.35, uses: { sosej: 1, oil: 1 } },
 }
 
 export const TOPPINGS = {

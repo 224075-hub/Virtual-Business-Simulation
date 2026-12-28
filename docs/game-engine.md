@@ -75,8 +75,8 @@ At the fair price demand is 1. At 10% too expensive it is 0.85. At about 67% too
 - [ ] **Member 2:** the restock endpoint updates cash and stock for purchases, and only when `phase` is `restock`. `planPurchase` in `formulas.js` does the maths, and `tests/testdb.js` has an example. The engine updates cash and stock for sales.
 - [ ] **Member 2:** a price is for one **pack**, and stock is counted in **portions** (1 pack of ayam = 2 portions).
 - [ ] **Member 2:** a menu item needs a recipe in `config.js`. The engine ignores items without one, so "add" means adding an item from that list.
-- [ ] **Member 4:** `market-event-contract.md` still lists rice, sugar and so on. It should be `ayam`, `sosej`, `cheese_powder`, `chilli_powder`, `ori_powder`.
-- [ ] **Member 4:** `oil` is in the task list, but it is not one of the five ingredients we buy. An oil headline would change nothing, so I suggest removing it.
+- [ ] **Member 4:** the six event categories match `INGREDIENTS` in `config.js`: `ayam`, `sosej`, `cheese_powder`, `chilli_powder`, `ori_powder`, `oil`.
+- [ ] **Member 2:** `oil` is a sixth ingredient. One pack is RM7.00 and holds 20 portions, and every item uses 1 portion. The restock screen must sell it, because nothing can be fried without it.
 - [ ] **Member 4:** `getMarketEvent` is called several times a day. It must return the saved event for that day if there is one, and only then look at `next_event_day`.
 - [ ] **Member 4:** a `customers` category already works (`priceChangePct: -30` means 30% fewer customers). Do we want it?
 - [ ] **Member 5:** send `servedCustomerIds` in serving order, and open `GET /day/today` before `POST /day/start`.

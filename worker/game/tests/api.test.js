@@ -21,7 +21,7 @@ const row = (sql, ...values) => db.prepare(sql).bind(...values).first()
 async function stockUp(user) {
   await buy(db, user, 'ayam', 15)
   await buy(db, user, 'sosej', 8)
-  for (const powder of ['cheese_powder', 'chilli_powder', 'ori_powder']) await buy(db, user, powder, 2)
+  for (const powder of ['cheese_powder', 'chilli_powder', 'ori_powder', 'oil']) await buy(db, user, powder, 2)
 }
 async function playDay(user) {
   const { data } = await call(user, 'POST', '/day/start')
@@ -50,7 +50,7 @@ it('returns the agreed /day/today shape', async () => {
     day: 1,
     phase: 'restock',
     cash: 150,
-    supplierPrices: { ayam: 6.2, sosej: 2.1, cheese_powder: 5, chilli_powder: 3, ori_powder: 3 },
+    supplierPrices: { ayam: 6.2, sosej: 2.1, cheese_powder: 5, chilli_powder: 3, ori_powder: 3, oil: 7 },
     event: null,
   })
 })

@@ -8,9 +8,10 @@ import { buy, openTestDb } from './tests/testdb.js'
 const EVENTS = {
   2: { headline: 'Chicken feed costs jump', category: 'ayam', priceChangePct: 12 },
   4: { headline: 'Local team wins the cup', category: 'none', priceChangePct: 0 },
-  7: { headline: 'Sausage factory has a sale', category: 'sosej', priceChangePct: -20 },
+  6: { headline: 'Cooking oil prices climb', category: 'oil', priceChangePct: 13 },
+  8: { headline: 'Sausage factory has a sale', category: 'sosej', priceChangePct: -20 },
 }
-const TARGET = { ayam: 26, sosej: 16, cheese_powder: 24, chilli_powder: 16, ori_powder: 12 }
+const TARGET = { ayam: 26, sosej: 16, cheese_powder: 24, chilli_powder: 16, ori_powder: 12, oil: 40 }
 
 const { db, close } = await openTestDb()
 let clock = Date.now()
@@ -48,6 +49,7 @@ for (let i = 0; i < 10; i++) {
     day: summary.day,
     'ayam RM/pack': today.supplierPrices.ayam,
     'sosej RM/pack': today.supplierPrices.sosej,
+    'oil RM/pack': today.supplierPrices.oil,
     served: summary.customersServed,
     lost: summary.customersLost,
     revenue: summary.revenue,

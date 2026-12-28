@@ -1,0 +1,101 @@
+{
+  "priceEvents": [
+    {
+      "headline": "Poultry farms report a bumper supply of chicken",
+      "category": "ayam",
+      "priceChangePct": -12
+    },
+    {
+      "headline": "Farm disease outbreak cuts chicken supply",
+      "category": "ayam",
+      "priceChangePct": 20
+    },
+    {
+      "headline": "Floods delay chicken deliveries to the market",
+      "category": "ayam",
+      "priceChangePct": 10
+    },
+    {
+      "headline": "Sausage maker runs a big wholesale promotion",
+      "category": "sosej",
+      "priceChangePct": -10
+    },
+    {
+      "headline": "Meat shortage pushes sausage prices up",
+      "category": "sosej",
+      "priceChangePct": 14
+    },
+    {
+      "headline": "Imported cheese powder stuck at the port",
+      "category": "cheese_powder",
+      "priceChangePct": 18
+    },
+    {
+      "headline": "Wholesaler clears out cheese powder stock",
+      "category": "cheese_powder",
+      "priceChangePct": -12
+    },
+    {
+      "headline": "Heavy rain ruins the chilli harvest",
+      "category": "chilli_powder",
+      "priceChangePct": 22
+    },
+    {
+      "headline": "Bumper chilli season lowers spice prices",
+      "category": "chilli_powder",
+      "priceChangePct": -15
+    },
+    {
+      "headline": "Seasoning supplier offers a bulk discount",
+      "category": "ori_powder",
+      "priceChangePct": -8
+    },
+    {
+      "headline": "Packaging shortage delays seasoning deliveries",
+      "category": "ori_powder",
+      "priceChangePct": 9
+    },
+    {
+      "headline": "Cooking oil prices climb this week",
+      "category": "oil",
+      "priceChangePct": 13
+    },
+    {
+      "headline": "Oil supplier cuts prices after a big shipment",
+      "category": "oil",
+      "priceChangePct": -11
+    }
+  ],
+  "newsOnlyEvents": [
+    {
+      "headline": "Local football team wins the championship",
+      "category": "none",
+      "priceChangePct": 0
+    },
+    {
+      "headline": "Road repairs finish on the main street",
+      "category": "none",
+      "priceChangePct": 0
+    },
+    {
+      "headline": "New cinema opens near the shopping mall",
+      "category": "none",
+      "priceChangePct": 0
+    },
+    {
+      "headline": "Weekend food festival comes to town",
+      "category": "none",
+      "priceChangePct": 0
+    },
+    {
+      "headline": "City council plans a new bus route",
+      "category": "none",
+      "priceChangePct": 0
+    },
+    {
+      "headline": "Sunny weekend forecast across the region",
+      "category": "none",
+      "priceChangePct": 0
+    }
+  ]
+}

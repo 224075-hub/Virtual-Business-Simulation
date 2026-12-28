@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import StallScene from '../../../../chick-stall/src/stall/StallScene'
 
 // FAKE DATA: same shape as POST /day/start. Replace with the real call later.
 const FAKE_DAY = {
@@ -17,9 +18,6 @@ const INGREDIENT = {
   ayam_gunting: 'ayam', sosej: 'sosej',
   cheese: 'cheese_powder', chilli: 'chilli_powder', ori: 'ori_powder',
 }
-
-const ITEMS = ['ayam_gunting', 'sosej']
-const TOPPINGS = ['cheese', 'chilli', 'ori']
 
 // Turns a list of order lines into one comparable string
 const orderKey = (lines) =>
@@ -57,6 +55,7 @@ export default function ServingShift() {
   )
 
   function addTopping(topping) {
+    if (over) return
     if (!item) return setMessage('Pick an item first.')
     const next = tray.map((l) => ({ ...l }))
     const line = next.find((l) => l.item === item && l.topping === topping)
@@ -87,30 +86,18 @@ export default function ServingShift() {
       <p>Time left: {FAKE_DAY.shiftSeconds - time}s | Served: {served.length}</p>
       <p>Stock: {Object.entries(stock).map(([k, v]) => `${k} ${v}`).join(', ')}</p>
 
-      <div>
-        {ITEMS.map((i) => (
-          <button key={i} disabled={over} onClick={() => setItem(i)}>
-            {item === i ? `[${i}]` : i}
-          </button>
-        ))}
-      </div>
-      <div>
-        {TOPPINGS.map((t) => (
-          <button key={t} disabled={over} onClick={() => addTopping(t)}>{t}</button>
-        ))}
-      </div>
+      <StallScene
+        time={time}
+        waiting={waiting}
+        item={item}
+        onPickItem={(i) => !over && setItem(i)}
+        onTopping={addTopping}
+        onServe={serve}
+      />
 
       <p>Tray: {tray.map((l) => `${l.qty} ${l.item} (${l.topping})`).join(', ') || 'empty'}</p>
       <button onClick={() => setTray([])}>Clear tray</button>
       <p>{message}</p>
-
-      {waiting.map((c) => (
-        <div key={c.id}>
-          Customer {c.id} wants {c.order.map((l) => `${l.qty} ${l.item} (${l.topping})`).join(', ')}{' '}
-          <progress max={c.patience} value={c.arriveAt + c.patience - time} />{' '}
-          <button onClick={() => serve(c)}>Serve</button>
-        </div>
-      ))}
 
       {over && <p>Shift over. Send to /day/close: {JSON.stringify({ day: FAKE_DAY.day, servedCustomerIds: served })}</p>}
     </div>

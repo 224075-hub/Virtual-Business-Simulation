@@ -27,15 +27,17 @@ The D1 binding must be called `DB`. A path may start with `/api` or not.
 | Endpoint | What it does |
 |---|---|
 | `POST /game/new` | Deletes this player's old game, then creates cash, stock and menu. `next_event_day` goes back to 2 |
-| `GET /day/today` | `{ day, phase, cash, supplierPrices, event }`. `phase` is `restock` or `selling`. 404 `no_game` means show only "New game" |
+| `GET /day/today` | `{ day, phase, cash, supplierPrices, stock, event }`. `phase` is `restock` or `selling`. 404 `no_game` means show only "New game" |
 | `POST /day/start` | `{ day, shiftSeconds, customers, stock }`. `stock` is in portions, for example `{ "ayam": 30, "oil": 40 }`. Calling it again returns the same customers |
-| `POST /day/close` | Receives `{ day, servedCustomerIds }` in the order they were served, and returns the summary below |
+| `POST /day/close` | Receives `{ day, servedCustomerIds, wasted }`, with the ids in the order they were served, and returns the summary below |
 
 ```json
 { "day": 1, "revenue": 202, "ingredientCost": 71.85, "profit": 130.15,
   "customersServed": 17, "customersLost": 4,
   "leftoverStock": { "ayam": 5, "sosej": 7 }, "cash": 242.8 }
 ```
+
+`wasted` is optional: food that was burnt or thrown away, in portions, for example `{ "ayam": 1, "oil": 1 }`. It comes out of the stock and is part of `ingredientCost`.
 
 Errors look like `{ "error": "empty_menu", "message": "..." }`.
 

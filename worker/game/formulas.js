@@ -139,7 +139,16 @@ export function orderPrice(order, menu) {
 // stock: { ayam: { quantity, avgCost }, ... }
 // Never trusts the browser: an id only counts if this customer exists, had
 // already arrived, was not counted before, and there is stock for the order.
-export function settleDay({ customers, menu, stock, servedCustomerIds, elapsedSeconds }) {
+// wasted: { ayam: 2 } is food that was used but not served (burnt or thrown
+// away). It can only cost the player money, so the browser may report it.
+export function settleDay({
+  customers,
+  menu,
+  stock,
+  servedCustomerIds,
+  wasted = {},
+  elapsedSeconds,
+}) {
   const byId = new Map(customers.map((c) => [c.id, c]))
   const left = Object.fromEntries(Object.entries(stock).map(([k, s]) => [k, s.quantity]))
   const used = {}
@@ -163,6 +172,14 @@ export function settleDay({ customers, menu, stock, servedCustomerIds, elapsedSe
     }
     revenue += orderPrice(customer.order, menu)
     served.push(id)
+  }
+
+  for (const [ingredient, amount] of Object.entries(wasted)) {
+    if (!Object.hasOwn(left, ingredient) || !Number.isSafeInteger(amount) || amount < 1) continue
+    const lost = Math.min(amount, left[ingredient])
+    if (lost === 0) continue
+    left[ingredient] -= lost
+    used[ingredient] = (used[ingredient] ?? 0) + lost
   }
 
   const cost = Object.entries(used).reduce((sum, [k, qty]) => sum + qty * stock[k].avgCost, 0)

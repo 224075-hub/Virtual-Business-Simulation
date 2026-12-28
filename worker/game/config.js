@@ -9,7 +9,7 @@ export const CONFIG = {
   SHIFT_SECONDS: 240,
   LAST_ARRIVAL_BEFORE_END: 30, // nobody new arrives in the last 30 seconds
   FIRST_ARRIVAL: 3,
-  PATIENCE: { min: 25, max: 45 }, // seconds a customer waits
+  PATIENCE: { min: 55, max: 65 }, // seconds a customer waits, about 60
   CLOCK_GRACE_SECONDS: 3, // allowance for network delay when checking a shift
 
   // How many customers come

@@ -67,6 +67,10 @@ async function loadStock({ db, userId }) {
   )
 }
 
+// Portions the player has, for the stock counts on the screen.
+const quantities = (stock) =>
+  Object.fromEntries(Object.entries(stock).map(([ingredient, s]) => [ingredient, s.quantity]))
+
 // Only active rows that have a recipe in config.js can be sold.
 async function loadMenu({ db, userId }) {
   const { results } = await db
@@ -170,6 +174,7 @@ async function dayToday(context) {
     supplierPrices: Object.fromEntries(
       Object.entries(stock).map(([ingredient, s]) => [ingredient, s.supplierPrice]),
     ),
+    stock: quantities(stock),
     event: event && {
       headline: event.headline,
       category: event.category,
@@ -212,15 +217,11 @@ async function dayStart(context) {
   if (state.phase !== 'selling') {
     throw new GameError(409, 'shift_changed', 'The game changed in another tab. Please reload.')
   }
-  const stock = await loadStock(context)
   return {
     day: state.day,
     shiftSeconds: CONFIG.SHIFT_SECONDS,
     customers: JSON.parse(state.shift_json).customers,
-    // Portions the player has, for the stock counts on the serving screen.
-    stock: Object.fromEntries(
-      Object.entries(stock).map(([ingredient, s]) => [ingredient, s.quantity]),
-    ),
+    stock: quantities(await loadStock(context)),
   }
 }
 
@@ -229,7 +230,7 @@ async function dayStart(context) {
 async function dayClose(context) {
   const { request, db, userId, now } = context
   const body = await request.json().catch(() => null)
-  const { day, servedCustomerIds } = body ?? {}
+  const { day, servedCustomerIds, wasted } = body ?? {}
   if (!Number.isSafeInteger(day) || !Array.isArray(servedCustomerIds)) {
     throw new GameError(400, 'invalid_body', 'Send { day, servedCustomerIds: [] }.')
   }
@@ -246,6 +247,7 @@ async function dayClose(context) {
     menu,
     stock: await loadStock(context),
     servedCustomerIds,
+    wasted: wasted ?? {},
     elapsedSeconds: (now() - state.shift_started_at) / 1000,
   })
 

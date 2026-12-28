@@ -163,6 +163,16 @@ describe('closing the day', () => {
     expect(r.rejected).toEqual([3])
     expect(r.leftoverStock.ayam).toBe(0)
   })
+  it('counts wasted food once, and never below zero', () => {
+    const r = settle({ servedCustomerIds: [1], wasted: { ayam: 999, sosej: 1 } })
+    expect(r.leftoverStock).toMatchObject({ ayam: 0, sosej: 9 })
+    expect(r.revenue).toBe(18)
+  })
+  it('ignores nonsense in the wasted list', () => {
+    for (const wasted of [{ ayam: -5 }, { ayam: 1.5 }, { ayam: '3' }, { toString: 1 }, { gold: 9 }]) {
+      expect(settle({ wasted })).toEqual(settle())
+    }
+  })
   it('cannot fry anything without oil', () => {
     const r = settle({ stock: { ...stock, oil: { quantity: 0, avgCost: 0 } } })
     expect(r).toMatchObject({ revenue: 0, rejected: [1, 2] })

@@ -51,6 +51,7 @@ it('returns the agreed /day/today shape', async () => {
     phase: 'restock',
     cash: 150,
     supplierPrices: { ayam: 6.2, sosej: 2.1, cheese_powder: 5, chilli_powder: 3, ori_powder: 3, oil: 7 },
+    stock: { ayam: 0, sosej: 0, cheese_powder: 0, chilli_powder: 0, ori_powder: 0, oil: 0 },
     event: null,
   })
 })
@@ -89,6 +90,17 @@ it('returns the agreed /day/start shape with the real stock', async () => {
   expect(data.stock).toEqual({
     ayam: 30, sosej: 24, cheese_powder: 40, chilli_powder: 40, ori_powder: 40, oil: 40,
   })
+})
+
+it('takes wasted food out of the stock and the profit', async () => {
+  await stockUp('a')
+  await call('a', 'POST', '/day/start')
+  clock += 240_000
+  const { data } = await call('a', 'POST', '/day/close', {
+    day: 1, servedCustomerIds: [], wasted: { ayam: 2, oil: 2 },
+  })
+  expect(data).toMatchObject({ revenue: 0, ingredientCost: 6.9, profit: -6.9 }) // 2*3.10 + 2*0.35
+  expect(data.leftoverStock).toMatchObject({ ayam: 28, oil: 38, sosej: 24 })
 })
 
 it('gives the same customers when start is called again', async () => {

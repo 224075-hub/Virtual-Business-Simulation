@@ -1,6 +1,6 @@
 // Runs the real endpoints against a real (local) D1 database.
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
-import { handleGameRequest } from '../routes.js'
+import { handleGameRequest, isGameRequest } from '../routes.js'
 import { buy, openTestDb } from './testdb.js'
 
 let db, close, clock, events
@@ -39,6 +39,14 @@ beforeEach(async () => {
 it('leaves other routes to the rest of the Worker', async () => {
   const request = new Request('http://local/menu')
   expect(await handleGameRequest(request, { DB: db }, { userId: 'a' })).toBeNull()
+})
+
+it('knows which requests belong to the game', () => {
+  const is = (method, path) => isGameRequest(new Request(`http://local${path}`, { method }))
+  expect(is('GET', '/api/day/today')).toBe(true)
+  expect(is('POST', '/day/close')).toBe(true)
+  expect(is('POST', '/api/auth/login')).toBe(false)
+  expect(is('POST', '/api/day/today')).toBe(false)
 })
 
 it('answers 404 when there is no saved game', async () => {

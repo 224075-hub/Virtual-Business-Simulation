@@ -7,18 +7,23 @@ The browser only plays the game. The Worker decides the customers, the prices an
 | `config.js` | Every number in the game. Change the balance here only |
 | `formulas.js` | The maths. No database, so it is easy to test |
 | `routes.js` | The four endpoints |
+| `gameApi.js` | Connects the endpoints to the login and the AI events |
 | `schema.proposed.sql` | The tables the engine needs, for Member 2 to copy |
 | `tests/`, `demo.js` | `npm test`, and `npm run demo:engine` (plays 10 days and prints the results) |
 
 ## Connecting it to the main Worker
 
-```js
-import { handleGameRequest } from './game/routes.js'
+`gameApi.js` checks the login with `requireUser` and passes the player's id to the engine. In `worker/src/index.ts`:
 
-// inside fetch(request, env), after Member 1's session check:
-const response = await handleGameRequest(request, env, { userId, getMarketEvent })
-if (response) return response
+```js
+import { gameApi } from '../game/gameApi.js'
+
+// inside fetch, before "Route not found":
+const gameResponse = await gameApi(request, env)
+if (gameResponse) return gameResponse
 ```
+
+It needs `worker/src/requireUser` (Member 1) and `worker/src/ai/getMarketEvent.js` (Member 4).
 
 The D1 binding must be called `DB`. A path may start with `/api` or not.
 

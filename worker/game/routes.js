@@ -1,10 +1,7 @@
 // The game engine's endpoints:
 //   POST /game/new    GET /day/today    POST /day/start    POST /day/close
 //
-// Usage in the main Worker (userId comes from Member 1's requireUser and
-// getMarketEvent from Member 4):
-//   const response = await handleGameRequest(request, env, { userId, getMarketEvent })
-//   if (response) return response
+// gameApi.js connects these to the login and the AI events.
 
 import { CONFIG, INGREDIENTS, ITEMS, TOPPINGS } from './config.js'
 import { buildCustomers, nextSupplierPrice, settleDay } from './formulas.js'
@@ -17,14 +14,22 @@ class GameError extends Error {
   }
 }
 
-export async function handleGameRequest(request, env, deps) {
+const ROUTES = {
+  'POST /game/new': newGame,
+  'GET /day/today': dayToday,
+  'POST /day/start': dayStart,
+  'POST /day/close': dayClose,
+}
+
+function findHandler(request) {
   const path = new URL(request.url).pathname.replace(/^\/api(?=\/)/, '')
-  const handler = {
-    'POST /game/new': newGame,
-    'GET /day/today': dayToday,
-    'POST /day/start': dayStart,
-    'POST /day/close': dayClose,
-  }[`${request.method} ${path}`]
+  return ROUTES[`${request.method} ${path}`]
+}
+
+export const isGameRequest = (request) => Boolean(findHandler(request))
+
+export async function handleGameRequest(request, env, deps) {
+  const handler = findHandler(request)
   if (!handler) return null
 
   const context = {

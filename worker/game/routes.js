@@ -212,10 +212,15 @@ async function dayStart(context) {
   if (state.phase !== 'selling') {
     throw new GameError(409, 'shift_changed', 'The game changed in another tab. Please reload.')
   }
+  const stock = await loadStock(context)
   return {
     day: state.day,
     shiftSeconds: CONFIG.SHIFT_SECONDS,
     customers: JSON.parse(state.shift_json).customers,
+    // Portions the player has, for the stock counts on the serving screen.
+    stock: Object.fromEntries(
+      Object.entries(stock).map(([ingredient, s]) => [ingredient, s.quantity]),
+    ),
   }
 }
 

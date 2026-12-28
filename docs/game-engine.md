@@ -28,7 +28,7 @@ The D1 binding must be called `DB`. A path may start with `/api` or not.
 |---|---|
 | `POST /game/new` | Deletes this player's old game, then creates cash, stock and menu. `next_event_day` goes back to 2 |
 | `GET /day/today` | `{ day, phase, cash, supplierPrices, event }`. `phase` is `restock` or `selling`. 404 `no_game` means show only "New game" |
-| `POST /day/start` | `{ day, shiftSeconds, customers }`. Calling it again returns the same customers |
+| `POST /day/start` | `{ day, shiftSeconds, customers, stock }`. `stock` is in portions, for example `{ "ayam": 30, "oil": 40 }`. Calling it again returns the same customers |
 | `POST /day/close` | Receives `{ day, servedCustomerIds }` in the order they were served, and returns the summary below |
 
 ```json

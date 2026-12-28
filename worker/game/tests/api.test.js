@@ -81,6 +81,16 @@ it('moves prices once a day, even with refreshes at the same moment', async () =
   expect(all[0].data.event).toEqual({ headline: 'Up', category: 'ayam', priceChangePct: 30 })
 })
 
+it('returns the agreed /day/start shape with the real stock', async () => {
+  await stockUp('a')
+  const { data } = await call('a', 'POST', '/day/start')
+  expect(Object.keys(data)).toEqual(['day', 'shiftSeconds', 'customers', 'stock'])
+  expect(data).toMatchObject({ day: 1, shiftSeconds: 240 })
+  expect(data.stock).toEqual({
+    ayam: 30, sosej: 24, cheese_powder: 40, chilli_powder: 40, ori_powder: 40, oil: 40,
+  })
+})
+
 it('gives the same customers when start is called again', async () => {
   const [one, two] = await Promise.all([call('a', 'POST', '/day/start'), call('a', 'POST', '/day/start')])
   const three = await call('a', 'POST', '/day/start')

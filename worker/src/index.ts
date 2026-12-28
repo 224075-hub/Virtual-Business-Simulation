@@ -1,8 +1,12 @@
 import { env } from "cloudflare:workers";
+import { requireUser } from "./requireUser";
+import type { SessionUser } from "./requireUser";
 
 const PBKDF2_ITERATIONS = 310_000;
 const SESSION_DURATION = 7 * 24 * 60 * 60;
 const COOKIE_NAME = "chick_co_session";
+
+const ALLOWED_ORIGINS = new Set(["http://localhost:5173"]);
 
 interface User {
 	id: string;
@@ -11,12 +15,6 @@ interface User {
 	password_hash: string;
 	password_salt: string;
 	created_at: number;
-}
-
-interface SessionUser {
-	id: string;
-	username: string;
-	email: string;
 }
 
 interface AuthRequest {
@@ -28,11 +26,29 @@ interface AuthRequest {
 
 function jsonResponse(data: object, status = 200, headers?: HeadersInit): Response {
 	const responseHeaders = new Headers(headers);
+	responseHeaders.set("Content-Type", "application/json");
 	responseHeaders.set("Cache-Control", "no-store");
 
 	return new Response(JSON.stringify(data), {
 		status,
 		headers: responseHeaders,
+	});
+}
+
+function corsResponse(response: Response, origin: string | null): Response {
+	if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+		return response;
+	}
+
+	const headers = new Headers(response.headers);
+	headers.set("Access-Control-Allow-Origin", origin);
+	headers.set("Access-Control-Allow-Credentials", "true");
+	headers.set("Vary", "Origin");
+
+	return new Response(response.body, {
+		status: response.status,
+		statusText: response.statusText,
+		headers,
 	});
 }
 
@@ -127,16 +143,12 @@ function getCookie(request: Request, name: string): string | null {
 	return null;
 }
 
-function createSessionCookie(token: string, request: Request): string {
-	const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-
-	return `${COOKIE_NAME}=${token}; HttpOnly${secure}; SameSite=Lax; Path=/api/auth; Max-Age=${SESSION_DURATION}`;
+function createSessionCookie(token: string): string {
+	return `${COOKIE_NAME}=${token}; HttpOnly; Secure; SameSite=None; Path=/api/auth; Max-Age=${SESSION_DURATION}`;
 }
 
-function clearSessionCookie(request: Request): string {
-	const secure = new URL(request.url).protocol === "https:" ? "; Secure" : "";
-
-	return `${COOKIE_NAME}=; HttpOnly${secure}; SameSite=Lax; Path=/api/auth; Max-Age=0`;
+function clearSessionCookie(): string {
+	return `${COOKIE_NAME}=; HttpOnly; Secure; SameSite=None; Path=/api/auth; Max-Age=0`;
 }
 
 async function createSession(userId: string): Promise<string> {
@@ -152,31 +164,6 @@ async function createSession(userId: string): Promise<string> {
 		.run();
 
 	return token;
-}
-
-async function getAuthenticatedUser(request: Request): Promise<SessionUser | null> {
-	const token = getCookie(request, COOKIE_NAME);
-
-	if (!token) {
-		return null;
-	}
-
-	const tokenHash = await hashSessionToken(token);
-	const now = Math.floor(Date.now() / 1000);
-
-	const user = await env.DB.prepare(
-		`SELECT users.id, users.username, users.email
-		 FROM sessions
-		 INNER JOIN users ON sessions.user_id = users.id
-		 WHERE sessions.token_hash = ?
-		   AND sessions.expires_at > ?
-		   AND sessions.revoked_at IS NULL
-		 LIMIT 1`,
-	)
-		.bind(tokenHash, now)
-		.first<SessionUser>();
-
-	return user ?? null;
 }
 
 async function readRequestBody(request: Request): Promise<AuthRequest | null> {
@@ -304,7 +291,7 @@ async function register(request: Request): Promise<Response> {
 			},
 		},
 		201,
-		{ "Set-Cookie": createSessionCookie(token, request) },
+		{ "Set-Cookie": createSessionCookie(token) },
 	);
 }
 
@@ -374,7 +361,7 @@ async function login(request: Request): Promise<Response> {
 			},
 		},
 		200,
-		{ "Set-Cookie": createSessionCookie(token, request) },
+		{ "Set-Cookie": createSessionCookie(token) },
 	);
 }
 
@@ -400,26 +387,34 @@ async function logout(request: Request): Promise<Response> {
 			message: "Logged out successfully.",
 		},
 		200,
-		{ "Set-Cookie": clearSessionCookie(request) },
+		{ "Set-Cookie": clearSessionCookie() },
 	);
 }
 
 async function getMe(request: Request): Promise<Response> {
-	const user = await getAuthenticatedUser(request);
+	const auth: SessionUser | Response = await requireUser(request);
 
-	if (!user) {
-		return jsonResponse(
-			{
-				status: "error",
-				message: "Authentication required.",
-			},
-			401,
-		);
+	if ("status" in auth && typeof auth.status === "number") {
+		return auth;
 	}
 
 	return jsonResponse({
 		status: "success",
-		user,
+		user: auth,
+	});
+}
+
+function preflightResponse(origin: string): Response {
+	return new Response(null, {
+		status: 204,
+		headers: {
+			"Access-Control-Allow-Origin": origin,
+			"Access-Control-Allow-Credentials": "true",
+			"Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+			"Access-Control-Allow-Headers": "Content-Type",
+			"Access-Control-Max-Age": "86400",
+			Vary: "Origin",
+		},
 	});
 }
 
@@ -427,51 +422,74 @@ export default {
 	async fetch(request: Request): Promise<Response> {
 		const url = new URL(request.url);
 		const path = url.pathname;
+		const origin = request.headers.get("Origin");
+
+		if (origin && !ALLOWED_ORIGINS.has(origin)) {
+			return jsonResponse(
+				{
+					status: "error",
+					message: "Origin not allowed.",
+				},
+				403,
+			);
+		}
+
+		if (request.method === "OPTIONS") {
+			if (!origin || !ALLOWED_ORIGINS.has(origin)) {
+				return jsonResponse(
+					{
+						status: "error",
+						message: "Origin not allowed.",
+					},
+					403,
+				);
+			}
+
+			return preflightResponse(origin);
+		}
 
 		try {
+			let response: Response;
+
 			if (path === "/api/health" && request.method === "GET") {
 				const result = await env.DB.prepare("SELECT 1 AS connected").first<{ connected: number }>();
 
-				return jsonResponse({
+				response = jsonResponse({
 					status: "success",
 					message: "Chick & Co API is running.",
 					database: result?.connected === 1 ? "connected" : "disconnected",
 				});
+			} else if (path === "/api/auth/register" && request.method === "POST") {
+				response = await register(request);
+			} else if (path === "/api/auth/login" && request.method === "POST") {
+				response = await login(request);
+			} else if (path === "/api/auth/logout" && request.method === "POST") {
+				response = await logout(request);
+			} else if (path === "/api/auth/me" && request.method === "GET") {
+				response = await getMe(request);
+			} else {
+				response = jsonResponse(
+					{
+						status: "error",
+						message: "Route not found.",
+					},
+					404,
+				);
 			}
 
-			if (path === "/api/auth/register" && request.method === "POST") {
-				return await register(request);
-			}
-
-			if (path === "/api/auth/login" && request.method === "POST") {
-				return await login(request);
-			}
-
-			if (path === "/api/auth/logout" && request.method === "POST") {
-				return await logout(request);
-			}
-
-			if (path === "/api/auth/me" && request.method === "GET") {
-				return await getMe(request);
-			}
-
-			return jsonResponse(
-				{
-					status: "error",
-					message: "Route not found.",
-				},
-				404,
-			);
+			return corsResponse(response, origin);
 		} catch (error) {
 			console.error("API request failed:", error);
 
-			return jsonResponse(
+			const response = jsonResponse(
 				{
 					status: "error",
 					message: "An unexpected server error occurred.",
 				},
 				500,
 			);
+
+			return corsResponse(response, origin);
 		}
 	},
 } satisfies ExportedHandler;

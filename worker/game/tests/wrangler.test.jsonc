@@ -1,0 +1,6 @@
+// Local test database only. The real wrangler config is Member 4's.
+{
+  "name": "chick-and-co-engine-test",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [{ "binding": "DB", "database_name": "test", "database_id": "local-test" }]
+}

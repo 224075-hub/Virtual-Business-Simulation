@@ -1,4 +1,4 @@
-// What the food looks like: raw, fried, or cut with topping
+// What the food looks like: raw, fried, burnt, or cut with topping
 const TOPPING_COLORS = { cheese: '#ffc300', chilli: '#c1121f', ori: '#f3e9c6' }
 
 function Ball({ position, scale, color, size }) {
@@ -10,9 +10,10 @@ function Ball({ position, scale, color, size }) {
   )
 }
 
-export default function Food({ item, cooked = false, cut = false, topping = null }) {
+export default function Food({ item, cooked = false, burnt = false, cut = false, topping = null }) {
   const chicken = item === 'ayam_gunting'
-  const color = chicken ? (cooked ? '#c97b2a' : '#f2b5a0') : cooked ? '#a63a23' : '#e07a6a'
+  const fresh = chicken ? (cooked ? '#c97b2a' : '#f2b5a0') : cooked ? '#a63a23' : '#e07a6a'
+  const color = burnt ? '#1c1512' : fresh
   // cut food becomes small pieces
   const spots = cut ? [[-0.18, -0.1], [0.02, 0.08], [0.2, -0.08], [-0.12, 0.14], [0.18, 0.13]] : [[0, 0]]
   return (

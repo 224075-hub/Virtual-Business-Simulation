@@ -1,4 +1,5 @@
 // Small building blocks used by the other 3D files
+import { useLayoutEffect, useRef } from 'react'
 import { Html } from '@react-three/drei'
 
 export function Box({ position, size, color }) {
@@ -33,4 +34,13 @@ export function Clickable({ position, onClick, children }) {
       {children}
     </group>
   )
+}
+
+// Things inside Ghost can be seen but never block the mouse
+export function Ghost({ children }) {
+  const ref = useRef()
+  useLayoutEffect(() => {
+    ref.current.traverse((o) => { o.raycast = () => null })
+  })
+  return <group ref={ref}>{children}</group>
 }

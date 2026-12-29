@@ -1,4 +1,4 @@
-// npm run demo:engine
+// npm run demo (in worker/game)
 // Plays 10 days through the real endpoints on a local database, with a player
 // who serves about 80% of customers. Use it to check the game balance.
 import { handleGameRequest } from './routes.js'

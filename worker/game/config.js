@@ -10,6 +10,8 @@ export const CONFIG = {
   LAST_ARRIVAL_BEFORE_END: 30, // nobody new arrives in the last 30 seconds
   FIRST_ARRIVAL: 3,
   PATIENCE: { min: 55, max: 65 }, // seconds a customer waits, about 60
+  EXTRA_PATIENCE: 5, // more seconds for each extra thing in the order
+  MAX_AT_STALL: 5, // the others wait in line, and their time has not started
   CLOCK_GRACE_SECONDS: 3, // allowance for network delay when checking a shift
 
   // How many customers come

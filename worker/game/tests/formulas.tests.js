@@ -105,8 +105,9 @@ describe('customers', () => {
         expect(c.arriveAt).toBeGreaterThanOrEqual(previous)
         previous = c.arriveAt
         expect(c.arriveAt).toBeLessThanOrEqual(CONFIG.SHIFT_SECONDS - CONFIG.LAST_ARRIVAL_BEFORE_END)
-        expect(c.patience).toBeGreaterThanOrEqual(CONFIG.PATIENCE.min)
-        expect(c.patience).toBeLessThanOrEqual(CONFIG.PATIENCE.max)
+        const extra = 5 * (c.order.reduce((sum, l) => sum + l.qty, 0) - 1)
+        expect(c.patience - extra).toBeGreaterThanOrEqual(55)
+        expect(c.patience - extra).toBeLessThanOrEqual(65)
         const lines = c.order.map((l) => `${l.item}+${l.topping}`)
         expect(new Set(lines).size).toBe(lines.length)
         for (const l of c.order) expect(l.qty).toBeGreaterThanOrEqual(1)

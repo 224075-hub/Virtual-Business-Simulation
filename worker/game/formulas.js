@@ -107,12 +107,17 @@ export function buildCustomers(menu, event, rng = Math.random) {
   const gap = (lastArrival - CONFIG.FIRST_ARRIVAL) / count
 
   // One customer per time slot, at a random moment inside the slot.
-  return Array.from({ length: count }, (_, i) => ({
-    id: i + 1,
-    arriveAt: Math.floor(CONFIG.FIRST_ARRIVAL + gap * (i + rng())),
-    patience: Math.round(between(CONFIG.PATIENCE.min, CONFIG.PATIENCE.max, rng)),
-    order: makeOrder(choices, rng),
-  }))
+  return Array.from({ length: count }, (_, i) => {
+    const order = makeOrder(choices, rng)
+    const things = order.reduce((sum, line) => sum + line.qty, 0)
+    const patience = between(CONFIG.PATIENCE.min, CONFIG.PATIENCE.max, rng)
+    return {
+      id: i + 1,
+      arriveAt: Math.floor(CONFIG.FIRST_ARRIVAL + gap * (i + rng())),
+      patience: Math.round(patience) + CONFIG.EXTRA_PATIENCE * (things - 1), // bigger orders get more time
+      order,
+    }
+  })
 }
 
 // ---------- Closing the day ----------

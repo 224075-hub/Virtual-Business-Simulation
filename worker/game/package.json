@@ -1,10 +1,10 @@
 {
-  "name": "chick-and-co",
+  "name": "chick-and-co-engine",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "demo:engine": "node worker/game/demo.js"
+    "demo": "node demo.js"
   },
   "devDependencies": {
     "vitest": "^5.1.2",

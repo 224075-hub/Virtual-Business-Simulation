@@ -9,7 +9,7 @@ The browser only plays the game. The Worker decides the customers, the prices an
 | `routes.js` | The four endpoints |
 | `gameApi.js` | Connects the endpoints to the login and the AI events |
 | `schema.proposed.sql` | The tables the engine needs, for Member 2 to copy |
-| `tests/`, `demo.js` | `npm test`, and `npm run demo:engine` (plays 10 days and prints the results) |
+| `tests/`, `demo.js` | In `worker/game`, run `npm install` once, then `npm test` or `npm run demo` (plays 10 days and prints the results) |
 
 ## Connecting it to the main Worker
 
@@ -88,3 +88,10 @@ At the fair price demand is 1. At 10% too expensive it is 0.85. At about 67% too
 - [ ] **Member 4:** a `customers` category already works (`priceChangePct: -30` means 30% fewer customers). Do we want it?
 - [ ] **Member 5:** send `servedCustomerIds` in serving order, and open `GET /day/today` before `POST /day/start`.
 - [ ] **Everyone:** a player with no cash and no stock can only press New game. Is that our "game over"?
+
+## Notes for the stall screen (Member 5)
+
+- **Five at a time:** at most `MAX_AT_STALL` customers stand at the stall. The next ones wait in line, and their patience starts when they step up. So a customer can appear later than `arriveAt`, never earlier.
+- **Patience:** 55 to 65 seconds, plus 5 seconds for each extra thing in the order.
+- **Restart and Stop** only touch the screen. The Worker keeps the same customers, and `POST /day/start` returns them again.
+- **Close stall** sends `POST /day/close` early, with the customers served so far.

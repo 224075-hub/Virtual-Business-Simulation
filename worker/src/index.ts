@@ -143,12 +143,13 @@ function getCookie(request: Request, name: string): string | null {
 	return null;
 }
 
+// Updated cookie path to allow authentication across all API routes.
 function createSessionCookie(token: string): string {
-	return `${COOKIE_NAME}=${token}; HttpOnly; Secure; SameSite=None; Path=/api/auth; Max-Age=${SESSION_DURATION}`;
+	return `${COOKIE_NAME}=${token}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${SESSION_DURATION}`;
 }
 
 function clearSessionCookie(): string {
-	return `${COOKIE_NAME}=; HttpOnly; Secure; SameSite=None; Path=/api/auth; Max-Age=0`;
+	return `${COOKIE_NAME}=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0`;
 }
 
 async function createSession(userId: string): Promise<string> {
@@ -452,7 +453,9 @@ export default {
 			let response: Response;
 
 			if (path === "/api/health" && request.method === "GET") {
-				const result = await env.DB.prepare("SELECT 1 AS connected").first<{ connected: number }>();
+				const result = await env.DB.prepare("SELECT 1 AS connected").first<{
+					connected: number;
+				}>();
 
 				response = jsonResponse({
 					status: "success",

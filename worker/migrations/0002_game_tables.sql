@@ -61,9 +61,9 @@ CREATE TABLE market_events (        -- columns from market-event-contract.md
   user_id TEXT NOT NULL,
   day INTEGER NOT NULL,
   headline TEXT NOT NULL,
-  category TEXT NOT NULL,
-  price_change_pct INTEGER NOT NULL,
-  source TEXT NOT NULL,
+  category TEXT NOT NULL CHECK (category IN ('none','ayam','sosej','cheese_powder','chilli_powder','ori_powder','oil')),
+  price_change_pct INTEGER NOT NULL CHECK (price_change_pct BETWEEN -30 AND 30),
+  source TEXT NOT NULL CHECK (source IN ('ai','fallback')),
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (user_id, day)
 );
